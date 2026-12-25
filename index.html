@@ -30,25 +30,30 @@
         if (!enabled) return;
         try { window.ym(counterId, 'reachGoal', goal, params); } catch { /* Analytics must never interrupt the game. */ }
       };
-      if (preference() === 'yes') startCounter();
+      if (preference() !== 'no') startCounter();
       document.addEventListener('DOMContentLoaded', () => {
-        const panel = document.getElementById('analytics-choice');
-        if (!liveSite || preference()) { panel.hidden = true; return; }
-        panel.hidden = false;
-        panel.querySelectorAll('button[data-analytics]').forEach(button => button.addEventListener('click', () => {
-          const choice = button.dataset.analytics;
-          try { localStorage.setItem(preferenceKey, choice); } catch {}
-          if (choice === 'yes') startCounter();
-          panel.hidden = true;
-        }));
+        const notice = document.getElementById('analytics-footer');
+        if (!liveSite) return;
+        notice.hidden = false;
+        const toggle = document.getElementById('analytics-toggle');
+        const status = document.getElementById('analytics-status');
+        const optedOut = preference() === 'no';
+        status.textContent = optedOut ? 'Статистика отключена' : 'Статистика: Яндекс Метрика';
+        toggle.textContent = optedOut ? 'Включить' : 'Отключить';
+        toggle.addEventListener('click', () => {
+          try { localStorage.setItem(preferenceKey, optedOut ? 'yes' : 'no'); }
+          catch { return; }
+          location.reload();
+        });
       });
     })();
   </script>
 
   <style>
-    #analytics-choice {margin:8px 0 0;padding:7px 9px;border:1px solid #d5bd8438;border-radius:8px;font-size:11px;color:#c5d0c6;line-height:1.35;}
-    #analytics-choice div {display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;}
-    #analytics-choice button {border:1px solid #d5bd845c;border-radius:5px;padding:4px 8px;background:#24382e;color:#f0d496;font-size:11px;}
+
+    #analytics-footer {position:absolute;bottom:12px;left:16px;right:16px;text-align:center;font-size:11px;color:var(--muted);}
+    #analytics-footer a,#analytics-footer button {font:inherit;color:inherit;text-decoration:underline;background:none;border:0;padding:2px 3px;}
+    @media(max-height:500px){#analytics-footer {position:static;margin-top:12px;}}
 
     :root {
       color-scheme: dark;
@@ -549,7 +554,6 @@
           <li>Мои ученики сдают ЕГЭ на 90+ баллов и получают пятёрки за ОГЭ</li>
         </ul>
         <button class="intro-reviews review-open" type="button" data-info="reviews-dialog">Отзывы учеников <span aria-hidden="true">→</span></button>
-        <section id="analytics-choice" aria-label="Настройка аналитики" hidden>Разрешить статистику посещений через Яндекс Метрику? Игра доступна при любом выборе.<div><button type="button" data-analytics="yes">Разрешить</button><button type="button" data-analytics="no">Без аналитики</button></div></section>
         <div class="intro-action"><button id="intro-start" class="intro-start" type="button">Перейти к заданиям <span aria-hidden="true">→</span></button><a class="intro-trial" href="https://t.me/Fed0r_Alexeevich?text=%D0%9F%D1%80%D0%B8%D0%B2%D0%B5%D1%82%2C%20%D0%A4%D1%91%D0%B4%D0%BE%D1%80%21%20%D0%A5%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BF%D0%B8%D1%81%D0%B0%D1%82%D1%8C%D1%81%D1%8F%20%D0%BD%D0%B0%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE%D0%B5%20%D0%BF%D1%80%D0%BE%D0%B1%D0%BD%D0%BE%D0%B5%20%D0%B7%D0%B0%D0%BD%D1%8F%D1%82%D0%B8%D0%B5%20%D0%BF%D0%BE%20%D1%85%D0%B8%D0%BC%D0%B8%D0%B8." target="_blank" rel="noopener noreferrer">Записаться на бесплатное пробное занятие ↗</a></div>
       </div>
     </div>
@@ -574,6 +578,7 @@
         </div>
       </div>
     </div>
+    <footer id="analytics-footer" hidden><span id="analytics-status"></span> · <button type="button" id="analytics-toggle"></button> · <a href="https://yandex.ru/legal/confidential/ru/" target="_blank" rel="noopener noreferrer">Конфиденциальность</a></footer>
   </main>
   <main id="play" class="play" hidden>
     <nav class="playbar" aria-label="Навигация по игре">
